@@ -8,10 +8,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a PR cancels that PR's older run. Each commit on main gets
+# its own group, so main runs are never cancelled or replaced.
 concurrency:
-  group: check-${{ github.ref }}
-  # Only PR runs are cancelled, so every commit on main keeps its result.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   check:
