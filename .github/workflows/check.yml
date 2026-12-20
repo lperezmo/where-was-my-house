@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  fmt-and-lint:
-    name: bun fmt and lint
+  check:
+    name: bun fmt, lint, typecheck and test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -21,3 +21,6 @@ jobs:
           bun-version: 1.5.0
       - run: bun fmt --check .
       - run: bun lint --max-warnings 0 --format github
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
