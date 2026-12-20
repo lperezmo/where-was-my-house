@@ -8,10 +8,17 @@ on:
 permissions:
   contents: read
 
+# A newer push to a PR cancels that PR's older run. Each commit on main gets
+# its own group, so main runs are never cancelled or replaced.
+concurrency:
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
 jobs:
-  fmt-and-lint:
-    name: bun fmt and lint
+  check:
+    name: bun fmt, lint, typecheck and test
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
       # Pinned to a stable release that ships bun fmt and bun lint, so a new
@@ -21,3 +28,6 @@ jobs:
           bun-version: 1.5.0
       - run: bun fmt --check .
       - run: bun lint --max-warnings 0 --format github
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
